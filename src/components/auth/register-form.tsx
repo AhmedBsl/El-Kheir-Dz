@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useI18n } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/field";
+import { AuthDivider, GoogleButton, oauthErrorKey } from "@/components/auth/google-button";
 import { WILAYAS, wilayaName } from "@/lib/wilayas";
 import { normalizeEmail, normalizePhone } from "@/lib/validation";
 import { cn, safeRedirectPath } from "@/lib/utils";
@@ -16,10 +17,12 @@ export function RegisterForm({
   next,
   initialType = "DONOR",
   defaultIdentifier,
+  oauth,
 }: {
   next?: string;
   initialType?: "DONOR" | "PATIENT";
   defaultIdentifier?: string;
+  oauth?: string;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -36,9 +39,13 @@ export function RegisterForm({
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const key = oauthErrorKey(oauth);
+    return key ? t(key) : null;
+  });
 
   const target = safeRedirectPath(next, "");
+  const googleHref = `/api/auth/google?from=register&type=${accountType}${target ? `&next=${encodeURIComponent(target)}` : ""}`;
   const hasIdentifierInput = email.trim().length > 0 || phone.trim().length > 0;
 
   async function onSubmit(e: React.FormEvent) {
@@ -135,6 +142,11 @@ export function RegisterForm({
               <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">{t("auth.patientTypeDesc")}</span>
             </button>
           </div>
+        </div>
+
+        <div className="space-y-3">
+          <GoogleButton href={googleHref} label={t("auth.googleRegister")} />
+          <AuthDivider label={t("common.or")} />
         </div>
 
         <div>

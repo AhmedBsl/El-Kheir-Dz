@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; identifier?: string }>;
+  searchParams: Promise<{ next?: string; identifier?: string; oauth?: string }>;
 }) {
   const sp = await searchParams;
   const user = await getCurrentUser();
@@ -40,7 +40,7 @@ export default async function LoginPage({
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("auth.loginSubtitle")}</p>
             <div className="mt-6">
-              <LoginForm next={sp.next} initialIdentifier={sp.identifier} />
+              <LoginForm next={sp.next} initialIdentifier={sp.identifier} oauth={sp.oauth} />
             </div>
           </section>
 

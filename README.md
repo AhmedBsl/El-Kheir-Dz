@@ -171,7 +171,16 @@ stockage, clés VAPID).
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Stockage Cloudinary |
 | `UPLOAD_DIR` | Dossier d'uploads local alternatif |
 | `CHARGILY_SECRET_KEY`, `CHARGILY_WEBHOOK_SECRET` | Paiements CIB / Edahabia réels via Chargily Pay (sinon sandbox) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion / inscription avec Google (OAuth 2.0). Redirect URI autorisée : `${APP_URL}/api/auth/google/callback` |
+| `GOOGLE_REDIRECT_URI` | Optionnel — force l'URL de callback si elle diffère de `${APP_URL}/api/auth/google/callback` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notifications Web Push (générées par le seed) |
+
+### Connexion avec Google (OAuth 2.0)
+
+1. Console Google Cloud → **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**.
+2. Authorized redirect URIs : `http://localhost:3000/api/auth/google/callback` (local) et `https://votre-domaine/api/auth/google/callback` (production).
+3. Renseigner `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans `.env.local`, puis redémarrer.
+4. Le bouton « Continuer avec Google » apparaît sur `/login` et `/register` ; le compte est créé automatiquement (rôle donateur, ou patient si l'inscription est faite depuis l'onglet patient).
 
 ---
 

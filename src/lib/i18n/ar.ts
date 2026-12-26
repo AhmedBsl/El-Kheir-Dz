@@ -1010,4 +1010,26 @@ export const ar: Record<TranslationKey, string> = {
   "dl.pushNotConfigured": "مفاتيح VAPID غير مهيأة على الخادم (انظر ‎.env.example).",
   "dl.pushUnsupported": "الإشعارات الفورية غير مدعومة في هذا المتصفح.",
   "dl.qrExtTitle": "امسح الرمز لتحميل الإضافة",
+
+  // ───────────── Google sign-in
+  "auth.googleLogin": "المتابعة باستخدام Google",
+  "auth.googleRegister": "التسجيل باستخدام Google",
+  "auth.googleNotConfigured": "تسجيل الدخول عبر Google غير مفعّل بعد على هذا الخادم.",
+  "auth.googleDenied": "تم إلغاء تسجيل الدخول عبر Google.",
+  "auth.googleError": "تعذّر تسجيل الدخول عبر Google. يرجى المحاولة مجدداً.",
+
+  // ───────────── Install guide
+  "install.howTitle": "تثبيت التطبيق",
+  "install.howIntro": "اتبع هذه الخطوات حسب جهازك:",
+  "install.browserEmbedded": "أنت تستخدم متصفحاً مدمجاً (داخل تطبيق أو شبكة اجتماعية). افتح هذه الصفحة في Google Chrome أو Edge لتثبيت التطبيق بضغطة واحدة.",
+  "install.chromeTitle": "Chrome / Edge على الحاسوب",
+  "install.chromeStep1": "اضغط على أيقونة «تثبيت» على يمين شريط العنوان (شاشة مع سهم).",
+  "install.chromeStep2": "أو القائمة ⋮ ← «البث والحفظ والمشاركة» ← «تثبيت الصفحة كتطبيق».",
+  "install.chromeStep3": "أكّد: تُفتح منصة الخير في نافذة مستقلة بأيقونتها.",
+  "install.androidTitle": "Chrome على أندرويد",
+  "install.androidStep1": "اضغط على قائمة المتصفح ⋮ في الأعلى.",
+  "install.androidStep2": "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+  "install.androidStep3": "أكّد: تظهر أيقونة منصة الخير على شاشتك الرئيسية.",
+  "install.iosTitle": "Safari على iPhone / iPad",
+  "install.gotIt": "حسناً",
 };

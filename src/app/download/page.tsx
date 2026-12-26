@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { PLATFORM } from "@/lib/catalog";
+import { appUrl as appUrlFromApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { InstallButton } from "@/components/install-button";
 import { PushToggle } from "@/components/push-toggle";
@@ -33,7 +34,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DownloadPage() {
   const { t } = await getI18n();
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const appUrl = appUrlFromApi().replace(/\/$/, "");
 
   const publicDir = path.join(process.cwd(), "public");
   const apkExists = fs.existsSync(path.join(publicDir, "downloads", "el-khair-dz.apk"));
@@ -166,10 +167,7 @@ export default async function DownloadPage() {
               </Button>
             ) : (
               <>
-                <Button type="button" variant="gold" disabled>
-                  <Download className="size-4" />
-                  {t("dl.apkBtn")}
-                </Button>
+                <InstallButton variant="gold" label={t("dl.apkBtn")} hint={false} />
                 <p className="rounded-xl border border-border/70 bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">{t("dl.apkNote")}</p>
               </>
             )}

@@ -1008,6 +1008,28 @@ export const fr = {
   "dl.pushNotConfigured": "Clés VAPID non configurées sur le serveur (voir .env.example).",
   "dl.pushUnsupported": "Notifications push non prises en charge sur ce navigateur.",
   "dl.qrExtTitle": "Scanner pour télécharger l'extension",
+
+  // ───────────── Google sign-in
+  "auth.googleLogin": "Continuer avec Google",
+  "auth.googleRegister": "S'inscrire avec Google",
+  "auth.googleNotConfigured": "La connexion avec Google n'est pas encore configurée sur ce serveur.",
+  "auth.googleDenied": "Connexion Google annulée.",
+  "auth.googleError": "La connexion avec Google a échoué. Veuillez réessayer.",
+
+  // ───────────── Install guide
+  "install.howTitle": "Installer l'application",
+  "install.howIntro": "Suivez ces étapes selon votre appareil :",
+  "install.browserEmbedded": "Vous utilisez un navigateur intégré (application ou réseau social). Ouvrez cette page dans Google Chrome ou Edge pour installer l'application en un clic.",
+  "install.chromeTitle": "Chrome / Edge sur ordinateur",
+  "install.chromeStep1": "Cliquez sur l'icône « Installer » à droite de la barre d'adresse (écran avec une flèche).",
+  "install.chromeStep2": "Ou menu ⋮ → « Caster, enregistrer et partager » → « Installer la page en tant qu'application ».",
+  "install.chromeStep3": "Confirmez : El-Khair DZ s'ouvre dans sa propre fenêtre avec son icône.",
+  "install.androidTitle": "Chrome sur Android",
+  "install.androidStep1": "Appuyez sur le menu ⋮ en haut du navigateur.",
+  "install.androidStep2": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+  "install.androidStep3": "Confirmez : l'icône El-Khair DZ apparaît sur votre écran d'accueil.",
+  "install.iosTitle": "Safari sur iPhone / iPad",
+  "install.gotIt": "Compris",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

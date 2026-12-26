@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; type?: string; identifier?: string; donate?: string }>;
+  searchParams: Promise<{ next?: string; type?: string; identifier?: string; donate?: string; oauth?: string }>;
 }) {
   const sp = await searchParams;
   const user = await getCurrentUser();
@@ -47,7 +47,7 @@ export default async function RegisterPage({
               </p>
             ) : null}
             <div className="mt-6">
-              <RegisterForm next={sp.next} initialType={initialType} defaultIdentifier={sp.identifier} />
+              <RegisterForm next={sp.next} initialType={initialType} defaultIdentifier={sp.identifier} oauth={sp.oauth} />
             </div>
           </section>
 

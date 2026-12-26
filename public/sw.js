@@ -1,5 +1,5 @@
 /* El-Khair DZ — Service Worker (PWA offline shell + push notifications) */
-const VERSION = "ek-v1";
+const VERSION = "ek-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;

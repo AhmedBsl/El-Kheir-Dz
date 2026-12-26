@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { getI18n } from "@/lib/i18n/server";
 import { dirOf } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
@@ -27,7 +28,10 @@ const cairo = Cairo({
   display: "swap",
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const APP_URL = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+// Runs before hydration so the Chrome install prompt is never missed.
+const INSTALL_CAPTURE = `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ekInstallPrompt=e;window.dispatchEvent(new Event('ek-install-available'));});window.addEventListener('appinstalled',function(){window.__ekInstallPrompt=null;window.dispatchEvent(new Event('ek-install-done'));});`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -79,6 +83,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={dirOf(lang)} suppressHydrationWarning className={`${jakarta.variable} ${cairo.variable}`}>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+        <Script id="ek-install-capture" strategy="beforeInteractive">
+          {INSTALL_CAPTURE}
+        </Script>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <I18nProvider lang={lang}>
             <CheckoutProvider>

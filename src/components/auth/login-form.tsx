@@ -8,19 +8,24 @@ import { toast } from "sonner";
 import { useI18n } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
+import { AuthDivider, GoogleButton, oauthErrorKey } from "@/components/auth/google-button";
 import { DEMO_ACCOUNTS } from "@/lib/catalog";
 import { safeRedirectPath } from "@/lib/utils";
 
-export function LoginForm({ next, initialIdentifier }: { next?: string; initialIdentifier?: string }) {
+export function LoginForm({ next, initialIdentifier, oauth }: { next?: string; initialIdentifier?: string; oauth?: string }) {
   const { t } = useI18n();
   const router = useRouter();
   const [identifier, setIdentifier] = useState(initialIdentifier ?? "");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const key = oauthErrorKey(oauth);
+    return key ? t(key) : null;
+  });
 
   const target = safeRedirectPath(next, "");
+  const googleHref = `/api/auth/google?from=login${target ? `&next=${encodeURIComponent(target)}` : ""}`;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +64,11 @@ export function LoginForm({ next, initialIdentifier }: { next?: string; initialI
 
   return (
     <div className="space-y-5">
+      <div className="space-y-3">
+        <GoogleButton href={googleHref} label={t("auth.googleLogin")} />
+        <AuthDivider label={t("common.or")} />
+      </div>
+
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div>
           <Label htmlFor="login-identifier" className="mb-1.5">{t("auth.identifier")}</Label>
