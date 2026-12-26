@@ -61,10 +61,40 @@ function rowsOf(res: ExecResult): Record<string, unknown>[] {
   return res.rows ?? [];
 }
 
-// Applies the bundled SQL migrations when the drizzle/ folder is not shipped with the
-// runtime bundle (e.g. serverless functions). Mirrors drizzle's bookkeeping table so a
-// later run with the real folder (or an external DATABASE_URL) does not re-apply them.
-async function migrateEmbedded(db: Database): Promise<void> {
+// Applies the bundled SQL migrations directly on the PGlite client (single batched exec per
+// migration — ~50x faster than drizzle's per-statement extended protocol on PGlite, which
+// matters for serverless cold starts). Also used when the drizzle/ folder is not shipped
+// with the runtime bundle. Mirrors drizzle's bookkeeping table so a later run with the real
+// folder (or an external DATABASE_URL) does not re-apply them.
+async function migrateEmbedded(client: PGlite): Promise<void> {
+  await client.exec(`CREATE SCHEMA IF NOT EXISTS "drizzle"`);
+  await client.exec(
+    `CREATE TABLE IF NOT EXISTS "drizzle"."__drizzle_migrations" (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)`,
+  );
+  const res = await client.query<{ created_at: string | number | null }>(
+    `select created_at from "drizzle"."__drizzle_migrations" order by created_at desc limit 1`,
+  );
+  const last = res.rows[0]?.created_at;
+  const lastWhen = last === null || last === undefined ? null : Number(last);
+
+  for (const m of EMBEDDED_MIGRATIONS) {
+    if (lastWhen !== null && lastWhen >= m.when) continue;
+    const stmts = m.sql
+      .split("--> statement-breakpoint")
+      .map((s) => s.trim().replace(/;+\s*$/, ""))
+      .filter(Boolean);
+    const batch = [
+      "BEGIN",
+      ...stmts,
+      `INSERT INTO "drizzle"."__drizzle_migrations" ("hash", "created_at") VALUES ('${m.hash}', ${m.when})`,
+      "COMMIT",
+    ].join(";\n");
+    await client.exec(batch);
+  }
+}
+
+// Used for the PostgreSQL (node-postgres) driver when the drizzle/ folder is absent.
+async function migrateEmbeddedPg(db: Database): Promise<void> {
   await db.execute(sql`CREATE SCHEMA IF NOT EXISTS "drizzle"`);
   await db.execute(
     sql.raw(
@@ -107,7 +137,7 @@ async function createDb(): Promise<Database> {
     if (folder) {
       await migratePg(db, { migrationsFolder: folder });
     } else {
-      await migrateEmbedded(db as unknown as Database);
+      await migrateEmbeddedPg(db as unknown as Database);
     }
     return db as unknown as Database;
   }
@@ -116,10 +146,11 @@ async function createDb(): Promise<Database> {
   const client = dataDir ? new PGlite(dataDir) : new PGlite();
   globalThis.__elkhairPglite = client;
   const db = drizzlePglite(client, { schema });
-  if (folder) {
+  // In-memory (serverless) and folder-less bundles use the fast batched migration path.
+  if (dataDir && folder) {
     await migratePglite(db, { migrationsFolder: folder });
   } else {
-    await migrateEmbedded(db);
+    await migrateEmbedded(client);
   }
   return db as unknown as Database;
 }
