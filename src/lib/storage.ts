@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
+import fsSync from "node:fs";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 export type StoredFile = {
@@ -33,8 +35,21 @@ const EXT_MIME: Record<string, string> = {
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
+let cachedUploadDir: string | null = null;
+
 export function uploadDir() {
-  return process.env.UPLOAD_DIR || path.join(process.cwd(), ".data", "uploads");
+  const explicit = process.env.UPLOAD_DIR?.trim();
+  if (explicit) return explicit;
+  if (cachedUploadDir) return cachedUploadDir;
+  const local = path.join(process.cwd(), ".data", "uploads");
+  try {
+    fsSync.mkdirSync(local, { recursive: true });
+    cachedUploadDir = local;
+  } catch {
+    // Read-only filesystem (serverless): fall back to the writable OS temp dir.
+    cachedUploadDir = path.join(os.tmpdir(), "elkhair-uploads");
+  }
+  return cachedUploadDir;
 }
 
 function driver(): "local" | "cloudinary" {

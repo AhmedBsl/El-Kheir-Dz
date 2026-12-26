@@ -1,5 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
+import { sql } from "drizzle-orm";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
@@ -8,6 +9,7 @@ import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import * as schema from "./schema";
+import { EMBEDDED_MIGRATIONS } from "./embedded-migrations";
 
 export type Database = PgliteDatabase<typeof schema> & { $client?: unknown };
 
@@ -20,13 +22,78 @@ declare global {
   var __elkhairPool: Pool | undefined;
 }
 
-function migrationsFolder() {
-  return path.join(process.cwd(), "drizzle");
+function findMigrationsFolder(): string | null {
+  const candidates = [process.env.DRIZZLE_MIGRATIONS_DIR?.trim(), path.join(process.cwd(), "drizzle")];
+  for (const dir of candidates) {
+    if (!dir) continue;
+    try {
+      if (fs.existsSync(path.join(dir, "meta", "_journal.json"))) return dir;
+    } catch {
+      /* unreadable candidate — try next */
+    }
+  }
+  return null;
+}
+
+// Resolves the first writable PGlite data directory (PGLITE_DATA_DIR override, then
+// ./.data/pglite locally). Returns null on read-only filesystems (serverless), in which
+// case an in-memory engine is used: fast, and persists for the lifetime of the instance.
+function resolvePgliteDir(): string | null {
+  const override = process.env.PGLITE_DATA_DIR?.trim();
+  if (override === "memory://") return null;
+  const candidates = [override, path.join(process.cwd(), ".data", "pglite")];
+  for (const dir of candidates) {
+    if (!dir) continue;
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      return dir;
+    } catch {
+      /* read-only filesystem (serverless) — try next */
+    }
+  }
+  return null;
+}
+
+type ExecResult = { rows?: Record<string, unknown>[] } | Record<string, unknown>[];
+
+function rowsOf(res: ExecResult): Record<string, unknown>[] {
+  if (Array.isArray(res)) return res;
+  return res.rows ?? [];
+}
+
+// Applies the bundled SQL migrations when the drizzle/ folder is not shipped with the
+// runtime bundle (e.g. serverless functions). Mirrors drizzle's bookkeeping table so a
+// later run with the real folder (or an external DATABASE_URL) does not re-apply them.
+async function migrateEmbedded(db: Database): Promise<void> {
+  await db.execute(sql`CREATE SCHEMA IF NOT EXISTS "drizzle"`);
+  await db.execute(
+    sql.raw(
+      `CREATE TABLE IF NOT EXISTS "drizzle"."__drizzle_migrations" (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)`,
+    ),
+  );
+  const res = await db.execute(
+    sql.raw(`select created_at from "drizzle"."__drizzle_migrations" order by created_at desc limit 1`),
+  );
+  const last = rowsOf(res as ExecResult)[0]?.created_at;
+  const lastWhen = last === null || last === undefined ? null : Number(last);
+
+  await db.transaction(async (tx) => {
+    for (const m of EMBEDDED_MIGRATIONS) {
+      if (lastWhen !== null && lastWhen >= m.when) continue;
+      for (const stmt of m.sql.split("--> statement-breakpoint")) {
+        if (!stmt.trim()) continue;
+        await tx.execute(sql.raw(stmt));
+      }
+      await tx.execute(
+        sql`insert into "drizzle"."__drizzle_migrations" ("hash", "created_at") values(${m.hash}, ${m.when})`,
+      );
+    }
+  });
 }
 
 async function createDb(): Promise<Database> {
-  const folder = migrationsFolder();
-  const url = process.env.DATABASE_URL;
+  const folder = findMigrationsFolder();
+  const url = process.env.DATABASE_URL?.trim();
 
   if (url) {
     const needsSsl = /sslmode=require/.test(url);
@@ -37,33 +104,66 @@ async function createDb(): Promise<Database> {
     });
     globalThis.__elkhairPool = pool;
     const db = drizzlePg(pool, { schema });
-    if (fs.existsSync(folder)) {
+    if (folder) {
       await migratePg(db, { migrationsFolder: folder });
+    } else {
+      await migrateEmbedded(db as unknown as Database);
     }
     return db as unknown as Database;
   }
 
-  const dataDir = process.env.PGLITE_DATA_DIR || path.join(process.cwd(), ".data", "pglite");
-  fs.mkdirSync(dataDir, { recursive: true });
-  const client = new PGlite(dataDir);
+  const dataDir = resolvePgliteDir();
+  const client = dataDir ? new PGlite(dataDir) : new PGlite();
   globalThis.__elkhairPglite = client;
   const db = drizzlePglite(client, { schema });
-  if (fs.existsSync(folder)) {
+  if (folder) {
     await migratePglite(db, { migrationsFolder: folder });
+  } else {
+    await migrateEmbedded(db);
   }
   return db as unknown as Database;
 }
 
+async function hasUsers(db: Database): Promise<boolean> {
+  const res = await db.execute(sql`select 1 as ok from "users" limit 1`);
+  return rowsOf(res as ExecResult).length > 0;
+}
+
+async function autoSeed(db: Database): Promise<void> {
+  if (process.env.AUTO_SEED === "false") return;
+  try {
+    if (await hasUsers(db)) return;
+    console.log("[db] Base vide détectée — chargement des données de démonstration…");
+    const { seedDatabase } = await import("./seed-core");
+    await seedDatabase(db, { log: true });
+  } catch (err) {
+    console.error("[db] auto-seed échoué :", err);
+  }
+}
+
+async function prepareDb(): Promise<Database> {
+  const db = await createDb();
+  // Publish the ready client before seeding: helpers used by the seed (pool distribution,
+  // notifications, push) call getDb() and must receive the resolved instance, not the
+  // pending promise.
+  globalThis.__elkhairDb = Promise.resolve(db);
+  await autoSeed(db);
+  return db;
+}
+
 /**
  * Returns a singleton Drizzle client. Uses PostgreSQL when DATABASE_URL is set,
- * otherwise the embedded PGlite engine persisted in ./.data/pglite.
+ * otherwise the embedded PGlite engine (persisted in ./.data/pglite locally, or in
+ * the OS temp dir / memory on read-only serverless filesystems). Schema migrations
+ * and the demo seed run automatically when needed.
  */
 export function getDb(): Promise<Database> {
   if (!globalThis.__elkhairDb) {
-    globalThis.__elkhairDb = createDb().catch((err) => {
-      globalThis.__elkhairDb = undefined;
+    const pending = prepareDb().catch((err) => {
+      if (globalThis.__elkhairDb === pending) globalThis.__elkhairDb = undefined;
       throw err;
     });
+    globalThis.__elkhairDb = pending;
   }
   return globalThis.__elkhairDb;
 }

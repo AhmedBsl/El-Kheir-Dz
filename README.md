@@ -165,8 +165,9 @@ stockage, clés VAPID).
 | Variable | Rôle |
 | --- | --- |
 | `APP_URL`, `NEXT_PUBLIC_APP_URL` | URL publique de l'application (reçus, QR, extension, redirections) |
-| `DATABASE_URL` | PostgreSQL externe (Neon, Supabase…). Vide → **PGlite** embarqué dans `./.data/pglite` |
-| `PGLITE_DATA_DIR` | Dossier PGlite alternatif |
+| `DATABASE_URL` | PostgreSQL externe (Neon, Supabase…). Vide → **PGlite** embarqué dans `./.data/pglite` (ou en mémoire sur hébergement serverless) |
+| `PGLITE_DATA_DIR` | Dossier PGlite alternatif (`memory://` force le moteur en mémoire) |
+| `AUTO_SEED` | `false` désactive le chargement automatique des données de démonstration sur une base vide |
 | `STORAGE_DRIVER` | `local` (défaut, `./.data/uploads` servi par `/api/files/...`) ou `cloudinary` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Stockage Cloudinary |
 | `UPLOAD_DIR` | Dossier d'uploads local alternatif |
@@ -181,6 +182,32 @@ stockage, clés VAPID).
 2. Authorized redirect URIs : `http://localhost:3000/api/auth/google/callback` (local) et `https://votre-domaine/api/auth/google/callback` (production).
 3. Renseigner `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans `.env.local`, puis redémarrer.
 4. Le bouton « Continuer avec Google » apparaît sur `/login` et `/register` ; le compte est créé automatiquement (rôle donateur, ou patient si l'inscription est faite depuis l'onglet patient).
+
+### Déploiement Netlify (serverless)
+
+Le dépôt est prêt pour Netlify (runtime Next.js / OpenNext, aucune configuration supplémentaire) :
+
+1. Netlify → **Add new site → Import an existing project** → sélectionner le dépôt GitHub
+   (`AhmedBsl/El-Kheir-Dz`). Build : `npm run build` (détecté automatiquement). Node 20+.
+2. Variables d'environnement (Site configuration → Environment variables) :
+   - `APP_URL` et `NEXT_PUBLIC_APP_URL` = `https://el-kheir-dz.netlify.app` (ou votre domaine) ;
+   - **`DATABASE_URL`** = chaîne de connexion PostgreSQL (Neon, Supabase…) — **obligatoire pour
+     des données persistantes et partagées**. Au premier démarrage, les migrations sont
+     appliquées automatiquement et la base vide reçoit les données de démonstration
+     (`AUTO_SEED=false` pour les désactiver) ;
+   - `STORAGE_DRIVER=cloudinary` + `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+     `CLOUDINARY_API_SECRET` pour des téléversements persistants (sinon les fichiers vont dans
+     `/tmp`, éphémère) ;
+   - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (optionnel) avec l'URI de redirection
+     `https://el-kheir-dz.netlify.app/api/auth/google/callback`.
+3. Sans `DATABASE_URL`, le déploiement fonctionne quand même en mode démo : le système de
+   fichiers serverless étant en lecture seule, l'application bascule automatiquement sur une
+   base **PGlite en mémoire** (migrations embarquées dans `src/db/embedded-migrations.ts` +
+   seed automatique au premier appel). Les données sont alors propres à chaque instance et
+   réinitialisées au recyclage de la fonction — parfait pour une démo, pas pour de vrais dons.
+4. Le dossier `drizzle/` et le moteur PGlite sont inclus dans chaque fonction serverless via
+   `outputFileTracingIncludes` (`next.config.ts`). Après une modification du schéma :
+   `npm run db:generate && npm run db:embed` pour régénérer les migrations embarquées.
 
 ---
 
@@ -281,6 +308,7 @@ Voir [`android-twa/README.md`](android-twa/README.md) et la page `/android-twa` 
 | `npm run dev` / `build` / `start` | Next.js développement / production |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run db:generate` | Générer une migration Drizzle après modification du schéma |
+| `npm run db:embed` | Régénérer `src/db/embedded-migrations.ts` à partir de `drizzle/` |
 | `npm run db:migrate` | Appliquer les migrations (`scripts/migrate.ts`) |
 | `npm run db:seed` | Peupler la base (`scripts/seed.ts`, idempotent) |
 | `npm run db:setup` | Migration + seed |
