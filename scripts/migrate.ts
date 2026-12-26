@@ -1,0 +1,16 @@
+import { config } from "dotenv";
+
+config({ path: ".env.local" });
+config();
+
+async function main() {
+  const { getDb, closeDb } = await import("../src/db");
+  await getDb();
+  console.log("✔ Base de données migrée (dossier ./drizzle).");
+  await closeDb();
+}
+
+main().catch((err) => {
+  console.error("✖ Migration échouée :", err);
+  process.exit(1);
+});

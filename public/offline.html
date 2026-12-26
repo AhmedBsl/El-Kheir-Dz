@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#047857" />
+    <title>Hors ligne · غير متصل — El-Khair DZ</title>
+    <style>
+      :root {
+        --emerald: #047857;
+        --emerald-soft: #ecfdf5;
+        --gold: #d97706;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(1200px 600px at 50% -10%, #d1fae5 0%, #f8fafc 55%, #ffffff 100%);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        min-height: 100dvh;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        box-shadow: 0 24px 60px -24px rgba(6, 78, 59, 0.35);
+        padding: 32px 24px 28px;
+        text-align: center;
+      }
+      .logo {
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 18px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #10b981, #047857 55%, #064e3b);
+        box-shadow: 0 14px 30px -10px rgba(4, 120, 87, 0.6);
+      }
+      .logo svg { width: 52px; height: 52px; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--emerald-soft);
+        color: var(--emerald);
+        border: 1px solid rgba(4, 120, 87, 0.2);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      h1 { font-size: 22px; margin: 14px 0 6px; letter-spacing: -0.01em; }
+      h2 { font-size: 18px; margin: 0 0 10px; color: var(--emerald); direction: ltr; }
+      p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0 0 6px; }
+      .en { direction: ltr; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+      button, a.btn {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        border-radius: 14px;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: inherit;
+      }
+      .primary { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 10px 22px -10px rgba(4, 120, 87, 0.7); }
+      .ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+      .hint { margin-top: 18px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 14px; }
+      .hint strong { color: var(--gold); }
+      @media (prefers-color-scheme: dark) {
+        body { background: radial-gradient(1200px 600px at 50% -10%, #064e3b 0%, #0b1220 55%, #020617 100%); color: #e2e8f0; }
+        .card { background: #0f172a; border-color: #1e293b; }
+        p, .hint { color: #94a3b8; }
+        .ghost { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+        .pill { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+        h2 { color: #6ee7b7; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <path d="M256 408 C 176 344, 92 288, 92 196 C 92 138, 138 98, 192 98 C 226 98, 250 116, 256 140 C 262 116, 286 98, 320 98 C 374 98, 420 138, 420 196 C 420 288, 336 344, 256 408 Z" fill="#fff7ed" />
+          <polyline points="140,236 192,236 214,276 240,192 264,264 284,236 308,236" fill="none" stroke="#d97706" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M396 96 C 400 122, 410 132, 436 136 C 410 140, 400 150, 396 176 C 392 150, 382 140, 356 136 C 382 132, 392 122, 396 96 Z" fill="#fbbf24" />
+        </svg>
+      </div>
+      <span class="pill">El-Khair DZ · منصة الخير</span>
+      <h1>أنت غير متصل بالإنترنت</h1>
+      <p>تعذّر الاتصال بالشبكة. تحقّق من اتصالك ثم أعد المحاولة — الصفحات التي زرتها سابقاً تبقى متاحة.</p>
+      <h2 class="en">You are offline</h2>
+      <p class="en">We couldn't reach the network. Check your connection and try again — pages you already visited remain available.</p>
+      <div class="actions">
+        <button class="primary" type="button" onclick="window.location.reload()">إعادة المحاولة · Retry</button>
+        <a class="btn ghost" href="/">الصفحة الرئيسية · Home</a>
+      </div>
+      <p class="hint">السلامة أولاً: <strong>لا تُرسل أي تحويل مالي إلا بعد التأكد من اتصالك بالإنترنت.</strong><br /><span class="en">Never send a transfer while offline — always confirm your connection first.</span></p>
+    </main>
+    <script>
+      window.addEventListener("online", function () {
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>

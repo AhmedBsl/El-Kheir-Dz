@@ -1,0 +1,53 @@
+{
+  "id": "/",
+  "name": "El-Khair DZ — منصة الخير",
+  "short_name": "El-Khair DZ",
+  "description": "Plateforme algérienne de dons médicaux vérifiés : chaque dossier est contrôlé par un médecin et l'administration avant publication. Payez en CIB, Edahabia, BaridiMob ou CCP.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#047857",
+  "categories": ["medical", "health", "social"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Boutique solidaire",
+      "short_name": "Boutique",
+      "description": "Parcourir les dossiers médicaux vérifiés",
+      "url": "/?source=pwa-shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Urgences 24h",
+      "short_name": "Urgent 24h",
+      "description": "Dossiers urgents vérifiés à financer sous 24h",
+      "url": "/?quick=urgent&source=pwa-shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Espace donateur",
+      "short_name": "Mon impact",
+      "description": "Tableau de bord, reçus et suivi du Fonds Général",
+      "url": "/dashboard/donor?source=pwa-shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Application & extension",
+      "short_name": "Télécharger",
+      "description": "PWA, application Android et extension Chrome",
+      "url": "/download?source=pwa-shortcut",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

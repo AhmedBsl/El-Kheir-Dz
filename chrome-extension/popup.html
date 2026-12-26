@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>El-Khair DZ — منصة الخير</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="El-Khair DZ" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <p class="brand-name">منصة الخير <span>El-Khair DZ</span></p>
+          <p class="brand-sub" id="liveBadge"><span class="dot" id="liveDot"></span><span id="liveText">جارٍ التحديث…</span></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnRefresh" class="icon-btn" type="button" title="تحديث · Actualiser" aria-label="تحديث">⟳</button>
+        <button id="btnSettings" class="icon-btn" type="button" title="الإعدادات · Réglages" aria-label="الإعدادات">⚙</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="إحصائيات">
+      <div class="stat stat-urgent">
+        <span class="stat-val" id="statUrgent">–</span>
+        <span class="stat-lbl">عاجل 24س · Urgent</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" id="statActive">–</span>
+        <span class="stat-lbl">موثّق نشط · Actifs</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" id="statAlmost">–</span>
+        <span class="stat-lbl">+90% ممول</span>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="تصفية">
+      <button class="tab is-active" data-filter="urgent" type="button" role="tab">عاجل 24 ساعة</button>
+      <button class="tab" data-filter="almost" type="button" role="tab">قريب من الهدف +90%</button>
+      <button class="tab" data-filter="all" type="button" role="tab">الكل</button>
+    </nav>
+
+    <main id="list" class="list" aria-live="polite">
+      <div class="empty">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل المرضى الموثّقين…</p>
+      </div>
+    </main>
+
+    <section id="settingsPanel" class="settings" hidden>
+      <label class="settings-label" for="baseInput">عنوان الخادم · URL du serveur</label>
+      <input id="baseInput" class="settings-input" type="url" dir="ltr" placeholder="http://localhost:3000" autocomplete="off" spellcheck="false" />
+      <p class="settings-hint">
+        الافتراضي أثناء التطوير: <code>http://localhost:3000</code>. في الإنتاج أدخل نطاق الموقع المنشور (مثال: <code>https://elkhair-dz.app</code>).
+      </p>
+      <div class="settings-actions">
+        <button id="btnSaveBase" class="btn btn-emerald" type="button">حفظ واختبار الاتصال</button>
+        <button id="btnCancelBase" class="btn btn-ghost" type="button">إلغاء</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a id="linkStore" href="#" target="_blank" rel="noreferrer">المتجر التضامني</a>
+      <span class="foot-sep">·</span>
+      <a id="linkPool" href="#" target="_blank" rel="noreferrer">صندوق التكافل العام</a>
+      <span class="foot-sep">·</span>
+      <a id="linkDownload" href="#" target="_blank" rel="noreferrer">التطبيق</a>
+    </footer>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

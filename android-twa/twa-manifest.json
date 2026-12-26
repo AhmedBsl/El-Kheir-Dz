@@ -1,0 +1,68 @@
+{
+  "packageId": "dz.elkhair.app",
+  "host": "elkhair-dz.app",
+  "name": "El-Khair DZ — منصة الخير",
+  "launcherName": "El-Khair DZ",
+  "display": "standalone",
+  "themeColor": "#047857",
+  "themeColorDark": "#022c22",
+  "navigationColor": "#047857",
+  "navigationColorDark": "#022c22",
+  "navigationDividerColor": "#047857",
+  "navigationDividerColorDark": "#064e3b",
+  "backgroundColor": "#ffffff",
+  "backgroundColorDark": "#020617",
+  "enableNotifications": true,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://elkhair-dz.app/icons/icon-512.png",
+  "maskableIconUrl": "https://elkhair-dz.app/icons/icon-maskable-512.png",
+  "monochromeIconUrl": "https://elkhair-dz.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-twa/android.keystore",
+    "alias": "elkhair"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Urgences 24h",
+      "shortName": "Urgent 24h",
+      "url": "/?quick=urgent&source=twa",
+      "chosenIconUrl": "https://elkhair-dz.app/icons/icon-192.png"
+    },
+    {
+      "name": "Espace donateur",
+      "shortName": "Mon impact",
+      "url": "/dashboard/donor?source=twa",
+      "chosenIconUrl": "https://elkhair-dz.app/icons/icon-192.png"
+    },
+    {
+      "name": "Application & extension",
+      "shortName": "Télécharger",
+      "url": "/download?source=twa",
+      "chosenIconUrl": "https://elkhair-dz.app/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://elkhair-dz.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://elkhair-dz.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

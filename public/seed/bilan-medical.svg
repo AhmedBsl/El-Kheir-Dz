@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <rect width="900" height="1200" fill="#f1f5f9"/>
+  <rect x="28" y="28" width="844" height="1144" rx="26" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <path d="M28 54a26 26 0 0 1 26-26h792a26 26 0 0 1 26 26v108H28z" fill="#6d28d9"/>
+  <text x="70" y="106" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" fill="#ffffff">Bilan médical</text>
+  <text x="830" y="106" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#ffffff">تقرير طبي</text>
+  <text x="70" y="206" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#64748b">Réf. BIL-DEMO-088 · El-Khair DZ — Document de démonstration</text>
+  <line x1="70" y1="232" x2="830" y2="232" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="70" y="320" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#1e293b">Service : médecine interne / pédiatrie</text>
+  <text x="70" y="376" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#1e293b">Examens : analyses biologiques et imagerie</text>
+  <text x="70" y="432" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#1e293b">Conclusion : prise en charge prioritaire indiquée</text>
+  <text x="70" y="488" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#1e293b">Suivi : consultation spécialisée programmée</text>
+  <g transform="translate(640 880) rotate(-14)">
+    <circle r="96" fill="none" stroke="#6d28d9" stroke-width="6" opacity="0.85"/>
+    <circle r="80" fill="none" stroke="#6d28d9" stroke-width="2" opacity="0.85"/>
+    <text text-anchor="middle" y="-4" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#6d28d9" opacity="0.9">VÉRIFIÉ</text>
+    <text text-anchor="middle" y="26" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#6d28d9" opacity="0.9">EL-KHAIR DZ</text>
+  </g>
+  <text x="70" y="1126" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#94a3b8">Copie de démonstration générée pour la base d'exemple — ne constitue pas un document médical réel.</text>
+</svg>
