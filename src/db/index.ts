@@ -121,6 +121,23 @@ async function migrateEmbeddedPg(db: Database): Promise<void> {
   });
 }
 
+// Pre-seeded demo snapshot shipped with the repo (~4.7 MB gz). Loading it into the
+// in-memory engine takes ~1s, versus ~4.5s for a full initdb + migrate + seed — which
+// keeps serverless cold starts well under function timeouts. Regenerate with
+// `npm run db:snapshot` after schema/seed changes (pending migrations still apply on top).
+function findDemoSnapshot(): string | null {
+  const candidates = [process.env.DEMO_DATA_FILE?.trim(), path.join(process.cwd(), "src", "db", "demo-data.tar.gz")];
+  for (const file of candidates) {
+    if (!file) continue;
+    try {
+      if (fs.existsSync(file)) return file;
+    } catch {
+      /* unreadable candidate — try next */
+    }
+  }
+  return null;
+}
+
 async function createDb(): Promise<Database> {
   const folder = findMigrationsFolder();
   const url = process.env.DATABASE_URL?.trim();
@@ -143,7 +160,21 @@ async function createDb(): Promise<Database> {
   }
 
   const dataDir = resolvePgliteDir();
-  const client = dataDir ? new PGlite(dataDir) : new PGlite();
+  let client: PGlite | null = null;
+  if (dataDir) {
+    client = new PGlite(dataDir);
+  } else {
+    const snapshot = findDemoSnapshot();
+    if (snapshot) {
+      try {
+        const bytes = new Uint8Array(fs.readFileSync(snapshot));
+        client = new PGlite({ loadDataDir: new Blob([bytes]) });
+      } catch (err) {
+        console.error("[db] snapshot démo illisible — initialisation complète :", err);
+      }
+    }
+    if (!client) client = new PGlite();
+  }
   globalThis.__elkhairPglite = client;
   const db = drizzlePglite(client, { schema });
   // In-memory (serverless) and folder-less bundles use the fast batched migration path.

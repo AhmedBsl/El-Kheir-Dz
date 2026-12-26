@@ -202,12 +202,14 @@ Le dépôt est prêt pour Netlify (runtime Next.js / OpenNext, aucune configurat
      `https://el-kheir-dz.netlify.app/api/auth/google/callback`.
 3. Sans `DATABASE_URL`, le déploiement fonctionne quand même en mode démo : le système de
    fichiers serverless étant en lecture seule, l'application bascule automatiquement sur une
-   base **PGlite en mémoire** (migrations embarquées dans `src/db/embedded-migrations.ts` +
-   seed automatique au premier appel). Les données sont alors propres à chaque instance et
-   réinitialisées au recyclage de la fonction — parfait pour une démo, pas pour de vrais dons.
-4. Le dossier `drizzle/` et le moteur PGlite sont inclus dans chaque fonction serverless via
-   `outputFileTracingIncludes` (`next.config.ts`). Après une modification du schéma :
-   `npm run db:generate && npm run db:embed` pour régénérer les migrations embarquées.
+   base **PGlite en mémoire** initialisée à partir d'un snapshot pré-migré et pré-peuplé
+   (`src/db/demo-data.tar.gz`, chargé en ~1 s pour rester sous le timeout des fonctions).
+   Les données sont alors propres à chaque instance et réinitialisées au recyclage de la
+   fonction — parfait pour une démo, pas pour de vrais dons.
+4. Le dossier `drizzle/`, le snapshot et le moteur PGlite sont inclus dans chaque fonction
+   serverless via `outputFileTracingIncludes` (`next.config.ts`). Après une modification du
+   schéma ou du seed : `npm run db:generate && npm run db:embed && npm run db:snapshot` pour
+   régénérer migrations embarquées et snapshot de démo.
 
 ---
 
@@ -309,6 +311,7 @@ Voir [`android-twa/README.md`](android-twa/README.md) et la page `/android-twa` 
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run db:generate` | Générer une migration Drizzle après modification du schéma |
 | `npm run db:embed` | Régénérer `src/db/embedded-migrations.ts` à partir de `drizzle/` |
+| `npm run db:snapshot` | Régénérer le snapshot démo `src/db/demo-data.tar.gz` (PGlite en mémoire) |
 | `npm run db:migrate` | Appliquer les migrations (`scripts/migrate.ts`) |
 | `npm run db:seed` | Peupler la base (`scripts/seed.ts`, idempotent) |
 | `npm run db:setup` | Migration + seed |
